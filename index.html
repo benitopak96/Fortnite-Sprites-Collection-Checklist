@@ -2029,8 +2029,10 @@ const S6_RETURNING_IMAGES = {"water": {"normal": "0383", "gold": "0384", "gummy"
 // Pictures for the new Infinite sprites go in Images4/. Add one line per picture: "id|variant": "filename.webp"
 const S6_IMAGE_OVERRIDES = (() => {
   // Images4/IMG_3972.webp ... IMG_3999.webp, in the order the new sprites were listed (Normal then Infinite/Out of Time).
+  // The pictures were uploaded in Fortnite's own order, which differs from the list order for Cammo (uploaded before Dirk).
+  const FILE_ORDER = ["nox6","specks6","stitchup6","fixem6","burdie6","maddival6","durrry6","cammo6","dirk6","fin6","pepp6","chiri6","snowbud6","glitch6"];
   const o = {}; let n = 3972;
-  SEASON6_NEW.forEach(s => s.variants.forEach(v => { o[s.id + "|" + v] = "IMG_" + n + ".webp"; n++; }));
+  FILE_ORDER.forEach(id => SEASON6_NEW.find(s => s.id === id).variants.forEach(v => { o[id + "|" + v] = "IMG_" + n + ".webp"; n++; }));
   return o;
 })();
 function getImagePathS6(sId, v) {
