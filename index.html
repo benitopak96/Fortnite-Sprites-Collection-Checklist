@@ -3335,7 +3335,7 @@ function renderPrivacy() {
 
 // ---------- public profile ----------
 function openProfile(id) {
-  profileView = { id: String(id), data: null, loading: false, error: "", from: currentPage === "profile" ? "checklist" : currentPage };
+  profileView = { id: String(id), data: null, loading: false, error: "", season: lbSeason, from: currentPage === "profile" ? "checklist" : currentPage };
   currentPage = "profile";
   try { history.replaceState(null, "", "?u=" + encodeURIComponent(id)); } catch (e) {}
   render();
@@ -3354,22 +3354,50 @@ function leaveProfile() {
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
   switchPage(currentPage === "profile" && profileView.from === "social" ? "social" : "checklist");
 }
+// Season 3 pictures normally come from the last checklist render; rebuild them here so profiles can show Season 3 too.
+function ensureS3Images() {
+  if (Object.keys(s3ImgCache).length) return;
+  let n = 383;
+  SPRITES_ORGANIZE.forEach(s => s.variants.forEach(v => {
+    let p = getImagePath(s.id, v);
+    if (!p) p = `Images/IMG_${String(n).padStart(4, "0")}.webp`;
+    if (v !== "gem" && v !== "holofoil" && v !== "cube" && v !== "quack"
+        && s.id !== "air" && s.id !== "seven" && s.id !== "batman" && s.id !== "pollo" && s.id !== "vinijr"
+        && s.id !== "johnwick" && s.id !== "lootinllama" && s.id !== "peekypeely" && s.id !== "ironmouse") n++;
+    s3ImgCache[s.id + "|" + v] = p;
+  }));
+}
+function setProfileSeason(s) { profileView.season = s; render(); }
+const PROFILE_SEASONS = {
+  s6: { label: "Infinite S1", title: "Fortnite Infinite · Season 1", list: () => SEASON6_SPRITES, inv: p => p.inventoryS6 },
+  s5: { label: "Season 5", title: "Chapter 7 · Season 5: Treasure Hunters", list: () => SEASON5_SPRITES, inv: p => p.inventoryS5 },
+  s4: { label: "Season 4", title: "Chapter 7 · Season 4: Override", list: () => SEASON4_SPRITES, inv: p => p.inventoryS4 },
+  s3: { label: "Season 3", title: "Chapter 7 · Season 3: Runners", list: () => SPRITES_ORGANIZE, inv: p => p.inventory }
+};
 function renderProfile() {
   const back = `<button type="button" class="mini-btn" style="margin-bottom:12px" onclick="leaveProfile()">← Back</button>`;
   if (profileView.loading || (!profileView.data && !profileView.error)) return back + `<div class="loading">Loading profile…</div>`;
   if (profileView.error) return back + `<div class="filter-empty">🔒 ${esc(profileView.error)}</div>`;
-  const p = profileView.data, s3 = p.stats.s3;
-  const s4 = p.stats.s6 || { pct: 0, maxed: 0, styles: 0, sprites_done: 0, sprites: 0 };
-  const inv = p.inventoryS6 || {};
-  const list = SEASON6_SPRITES.filter(sp => inv[sp.id]);
+  const p = profileView.data;
+  const sel = PROFILE_SEASONS[profileView.season] ? profileView.season : "s6";
+  const cfg = PROFILE_SEASONS[sel];
+  if (sel === "s3") ensureS3Images();
+  const empty = { pct: 0, maxed: 0, styles: 0, sprites_done: 0, sprites: 0 };
+  const st = (p.stats && p.stats[sel]) || empty;
+  const other = sel === "s6" ? "s5" : "s6";
+  const ost = (p.stats && p.stats[other]) || empty;
+  const inv = cfg.inv(p) || {};
+  const list = cfg.list().filter(sp => inv[sp.id]);
+  const seasonSeg = `<div class="seg" style="margin-bottom:12px">${Object.keys(PROFILE_SEASONS).map(k =>
+    `<button type="button" class="${sel === k ? "active" : ""}" onclick="setProfileSeason('${k}')">${PROFILE_SEASONS[k].label}</button>`).join("")}</div>`;
   const cards = list.map(sp => {
     const isSingle = sp.variants.length === 1;
-    const cells = sp.variants.map(v => {
+    const cells = sp.variants.filter(v => !(sel === "s3" && sp.id === "punk" && v === "gem")).map(v => {
       const lvl = (inv[sp.id] && inv[sp.id][v]) || 0;
       let cls = "", label = isSingle ? "✕ NEED" : v;
       if (lvl > 0) { cls = "have " + v; label = isSingle ? "LVL " + lvl : v.toUpperCase() + " L" + lvl; }
       if (lvl === 5) { cls = "max-lvl " + v; label = isSingle ? "MAX" : v.toUpperCase() + " MAX"; }
-      const img = iconPath(sp.id, v, "s6");
+      const img = iconPath(sp.id, v, sel);
       return `<div class="toggle ${cls}"><img class="variant-icon" src="${img}" onerror="this.style.opacity='0.15';" alt=""><div class="toggle-label">${esc(label)}</div></div>`;
     }).join("");
     const rarity = sp.rarity ? `<div class="sprite-rarity rarity-${sp.rarity.toLowerCase()}">${esc(sp.rarity)}</div>` : "";
@@ -3378,13 +3406,14 @@ function renderProfile() {
   const box = (n, l) => `<div class="stat-box"><div class="n">${n}</div><div class="l">${l}</div></div>`;
   return back + `<div class="panel-box">
       <div class="prof-head">${avatarImg(p.avatar_url, "")}<div style="min-width:0"><div class="pn">${esc(p.username || p.epic_username || "Player")}</div>
-        <div class="ps">${p.epic_username ? "Epic: " + esc(p.epic_username) : "Fortnite sprite collector"}</div></div><div class="pp">${Math.round(s4.pct)}%</div></div>
-      ${bar(s4.pct)}
-      <div class="dash-grid">${box(s4.maxed + "/" + s4.styles, "Infinite S1 styles maxed")}${box(s4.sprites_done + "/" + s4.sprites, "Sprites complete")}${box(Math.round(s3.pct) + "%", "Season 3 progress")}${box(p.codes_claimed, "Lobby codes claimed")}</div>
+        <div class="ps">${p.epic_username ? "Epic: " + esc(p.epic_username) : "Fortnite sprite collector"}</div></div><div class="pp">${Math.round(st.pct)}%</div></div>
+      ${bar(st.pct)}
+      <div class="dash-grid">${box(st.maxed + "/" + st.styles, esc(cfg.label) + " styles maxed")}${box(st.sprites_done + "/" + st.sprites, "Sprites complete")}${box(Math.round(ost.pct) + "%", esc(PROFILE_SEASONS[other].label) + " progress")}${box(p.codes_claimed, "Lobby codes claimed")}</div>
       <div class="link-row"><button type="button" class="mini-btn" style="flex:1" onclick="shareProfileLink()">🔗 Share this profile</button>${p.show_trades ? `<a class="mini-btn gold" style="flex:1" href="https://discord.com/users/${esc(p.user_id)}" target="_blank" rel="noopener">💬 Message on Discord</a>` : ""}</div>
     </div>
-    <div class="news-head">Fortnite Infinite · Season 1 collection</div>
-    <div class="sprites-grid ro">${cards || '<div class="filter-empty">No Infinite Season 1 data synced yet.</div>'}</div>
+    ${seasonSeg}
+    <div class="news-head">${esc(cfg.title)} collection</div>
+    <div class="sprites-grid ro">${cards || '<div class="filter-empty">No data synced for this season yet.</div>'}</div>
     <div class="set-note" style="text-align:center;margin:10px 0">Read-only · updates whenever this player syncs</div>`;
 }
 async function shareProfileLink() {
