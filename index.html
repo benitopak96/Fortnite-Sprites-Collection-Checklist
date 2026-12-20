@@ -479,6 +479,10 @@
   .toggle.have.loothacker { border-color: rgba(255,159,67,0.3); background: rgba(255,159,67,0.04); }
   .toggle.have.cursed { border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.04); }
   .toggle.max-lvl.cursed { border-color: rgba(168,85,247,0.9); background: rgba(168,85,247,0.14); }
+  .toggle.have.infinite { border-color: rgba(99,102,241,0.35); background: rgba(99,102,241,0.05); }
+  .toggle.max-lvl.infinite { border-color: rgba(129,140,248,0.95); background: rgba(99,102,241,0.16); }
+  .toggle.have.outoftime { border-color: rgba(251,146,60,0.35); background: rgba(251,146,60,0.05); }
+  .toggle.max-lvl.outoftime { border-color: rgba(251,146,60,0.95); background: rgba(251,146,60,0.15); }
   .toggle.have.fortune { border-color: rgba(20,184,166,0.3); background: rgba(20,184,166,0.04); }
   .toggle.max-lvl.fortune { border-color: rgba(20,184,166,0.9); background: rgba(20,184,166,0.14); }
   .toggle.have.bountyhacker { border-color: rgba(255,47,110,0.3); background: rgba(255,47,110,0.04); }
@@ -893,6 +897,46 @@ const SEASON5_SPRITES = [
 const S5_FORTNITE_ORDER = ["halfpeeld5","repete5","barryofish5","wayfinder5","chester5","kelper5","exmarks5","lilsquibbly5","squiplash5","lilflacko5","liluzivertjr5","siroscar5","plundarrgh5","minimiku5","transpondersnail5","sweetdreams5","zee5"];
 const SEASON5_SPRITES_FORTNITE = S5_FORTNITE_ORDER.map(id => SEASON5_SPRITES.find(x => x.id === id));
 
+// ============ FORTNITE INFINITE · SEASON 1 ("s6") ============
+// New sprites live in inventoryS6. Returning Season 3 sprites (Water, Ghost, ...) keep their old levels:
+// their tiles read and write the Season 3 inventory, so progress is shared between both seasons.
+const SEASON6_NEW = [
+  { id: "nox6", name: "Nox", variants: ["normal","outoftime"] },
+  { id: "specks6", name: "Specks", variants: ["normal","infinite"] },
+  { id: "stitchup6", name: "Stitchup", variants: ["normal","infinite"] },
+  { id: "fixem6", name: "Fixem", variants: ["normal","infinite"] },
+  { id: "burdie6", name: "Burdie", variants: ["normal","infinite"] },
+  { id: "maddival6", name: "Maddival", variants: ["normal","infinite"] },
+  { id: "durrry6", name: "Durrry", variants: ["normal","infinite"] },
+  { id: "dirk6", name: "Dirk", variants: ["normal","infinite"] },
+  { id: "fin6", name: "Fin", variants: ["normal","infinite"] },
+  { id: "pepp6", name: "Pepp", variants: ["normal","infinite"] },
+  { id: "chiri6", name: "Chiri", variants: ["normal","infinite"] },
+  { id: "snowbud6", name: "Snowbud", variants: ["normal","infinite"] },
+  { id: "cammo6", name: "Cammo", variants: ["normal","infinite"] },
+  { id: "glitch6", name: "Glitch", variants: ["normal","infinite"] }
+];
+const SEASON6_RETURNING = [
+  { id: "water", name: "Water", variants: ["normal","gold","quack","gummy","galaxy","gem","holofoil"] },
+  { id: "ghost", name: "Ghost", variants: ["normal","gold","gummy","galaxy","holofoil"] },
+  { id: "zeropoint", name: "Zero Point", variants: ["normal","gold","quack","gummy","galaxy","cube","gem","holofoil"] },
+  { id: "aura", name: "Aura", variants: ["normal","gold","gummy","galaxy","gem"] },
+  { id: "air", name: "Air", variants: ["normal","gold","gummy","galaxy","holofoil"] },
+  { id: "seven", name: "Seven", variants: ["normal","gold","gummy","galaxy","holofoil"] },
+  { id: "peekypeely", name: "Peeky Peely", variants: ["normal","gold","gummy","galaxy","holofoil"] }
+];
+const SEASON6_SPRITES = SEASON6_NEW.concat(SEASON6_RETURNING);
+// Keep the returning sprites pointed at the Season 3 inventory (call before reading/writing Season 6 levels).
+function linkS6Returning(prof) {
+  if (!prof.inventory) prof.inventory = {};
+  if (!prof.inventoryS6) prof.inventoryS6 = {};
+  SEASON6_RETURNING.forEach(s => {
+    if (!prof.inventory[s.id]) prof.inventory[s.id] = {};
+    s.variants.forEach(v => { if (prof.inventory[s.id][v] === undefined) prof.inventory[s.id][v] = 0; });
+    prof.inventoryS6[s.id] = prof.inventory[s.id];
+  });
+}
+
 // ============ LOBBY HACK / ADMIN PANEL CODES (Season 4 only) ============
 const LOBBY_CODES = [
   { code: "8BITBLAST", category: "Sprites", reward: "Cheat Master 8-Bit Sprite" },
@@ -969,6 +1013,7 @@ const DEFAULT_STATE = {
   inventory: {},
   inventoryS4: {},
   inventoryS5: {},
+  inventoryS6: {},
   codes: {}
 };
 
@@ -983,6 +1028,11 @@ const ALL_VARIANTS_MAP = {};
 Object.keys(ALL_VARIANTS_MAP).forEach(id => {
   DEFAULT_STATE.inventory[id] = {};
   ALL_VARIANTS_MAP[id].forEach(v => { DEFAULT_STATE.inventory[id][v] = 0; });
+});
+
+SEASON6_NEW.forEach(s => {
+  DEFAULT_STATE.inventoryS6[s.id] = {};
+  s.variants.forEach(v => { DEFAULT_STATE.inventoryS6[s.id][v] = 0; });
 });
 
 SEASON5_SPRITES.forEach(s => {
@@ -1018,6 +1068,7 @@ function isUnreleased(spriteId, variant) {
 }
 
 function getActiveInventory() {
+  if (state.season === "s6") { linkS6Returning(state); return state.inventoryS6; }
   if (state.season === "s5") return state.inventoryS5;
   return state.season === "s4" ? state.inventoryS4 : state.inventory;
 }
@@ -1086,6 +1137,7 @@ function normalizeProfiles(app) {
     if (!prof.inventory) prof.inventory = {};
     if (!prof.inventoryS4) prof.inventoryS4 = {};
     if (!prof.inventoryS5) prof.inventoryS5 = {};
+    if (!prof.inventoryS6) prof.inventoryS6 = {};
     if (!prof.codes) prof.codes = {};
 
     // Archived: Punk's Gem was planned for Season 3 but never released. Your level is kept here
@@ -1113,6 +1165,12 @@ function normalizeProfiles(app) {
       if (!prof.inventoryS4[s.id]) prof.inventoryS4[s.id] = {};
       s.variants.forEach(v => { if (prof.inventoryS4[s.id][v] === undefined) prof.inventoryS4[s.id][v] = 0; });
     });
+
+    SEASON6_NEW.forEach(s => {
+      if (!prof.inventoryS6[s.id]) prof.inventoryS6[s.id] = {};
+      s.variants.forEach(v => { if (prof.inventoryS6[s.id][v] === undefined) prof.inventoryS6[s.id][v] = 0; });
+    });
+    linkS6Returning(prof);
 
     SEASON5_SPRITES.forEach(s => {
       if (!prof.inventoryS5[s.id]) prof.inventoryS5[s.id] = {};
@@ -1635,11 +1693,16 @@ function updateUsername(newName) {
 }
 
 function resetAll() {
-  const label = state.season === "s5" ? "Season 5 checklist" : state.season === "s4" ? (state.view === "codes" ? "Lobby Hack Codes" : "Season 4 checklist") : "Season 3 checklist";
+  const label = state.season === "s6" ? "Fortnite Infinite Season 1 checklist (new sprites only; returning sprites share Season 3 levels and are kept)" : state.season === "s5" ? "Season 5 checklist" : state.season === "s4" ? (state.view === "codes" ? "Lobby Hack Codes" : "Season 4 checklist") : "Season 3 checklist";
   if (!confirm(`Clear this ${label} and reset it?`)) return;
   pushUndo(`Reset ${label}`, true);
   if (state.season === "s4" && state.view === "codes") {
     LOBBY_CODES.forEach(c => { state.codes[c.code] = false; });
+  } else if (state.season === "s6") {
+    SEASON6_NEW.forEach(s => {
+      state.inventoryS6[s.id] = {};
+      s.variants.forEach(v => { state.inventoryS6[s.id][v] = 0; });
+    });
   } else if (state.season === "s5") {
     SEASON5_SPRITES.forEach(s => {
       state.inventoryS5[s.id] = {};
@@ -1671,7 +1734,7 @@ function exportAsImage() {
       useCORS: true, allowTaint: true, scale: 2, backgroundColor: "#0b0e14", width: 580, logging: false
     }).then(canvas => {
       const nameString = state.username ? state.username.replace(/\s+/g, '_') : 'My';
-      const seasonTag = state.season === "s5" ? "S5" : state.season === "s4" ? "S4" : "S3";
+      const seasonTag = state.season === "s6" ? "Infinite_S1" : state.season === "s5" ? "S5" : state.season === "s4" ? "S4" : "S3";
       const fileName = `${nameString}_Fortnite_${seasonTag}_Checklist.png`;
       canvas.toBlob(blob => {
         const imageFile = new File([blob], fileName, { type: "image/png" });
@@ -1961,6 +2024,21 @@ const S5_IMAGE_OVERRIDES = {
   "lilsquibbly5|gold": "Squibbly_LiquidGold_ui_v1_1_Alpha_L",
   "zee5|normal": "ZeroPointPiece_ui_v3_1_Alpha_L"
 };
+// Returning sprites reuse their Season 3 pictures (frozen here so they never depend on Season 3's list order).
+const S6_RETURNING_IMAGES = {"water": {"normal": "0383", "gold": "0384", "gummy": "0385", "galaxy": "0386", "gem": "0466", "holofoil": "0472", "quack": "1053"}, "ghost": {"normal": "0399", "gold": "0400", "gummy": "0401", "galaxy": "0402", "holofoil": "0474"}, "zeropoint": {"normal": "0420", "gold": "0421", "gummy": "0422", "galaxy": "0423", "gem": "0470", "cube": "1056", "quack": "1057", "holofoil": "1090"}, "aura": {"normal": "0432", "gold": "0433", "gummy": "0434", "galaxy": "0435", "gem": "0471"}, "air": {"normal": "0444", "gold": "0455", "gummy": "0456", "galaxy": "0457", "holofoil": "0477"}, "seven": {"normal": "0458", "gold": "0459", "gummy": "0460", "galaxy": "0461", "holofoil": "0478"}, "peekypeely": {"normal": "1065", "gold": "1066", "gummy": "1067", "galaxy": "1068", "holofoil": "1069"}};
+// Pictures for the new Infinite sprites go in Images4/. Add one line per picture: "id|variant": "filename.webp"
+const S6_IMAGE_OVERRIDES = (() => {
+  // Images4/IMG_3972.webp ... IMG_3999.webp, in the order the new sprites were listed (Normal then Infinite/Out of Time).
+  const o = {}; let n = 3972;
+  SEASON6_NEW.forEach(s => s.variants.forEach(v => { o[s.id + "|" + v] = "IMG_" + n + ".webp"; n++; }));
+  return o;
+})();
+function getImagePathS6(sId, v) {
+  if (S6_RETURNING_IMAGES[sId]) { const n = S6_RETURNING_IMAGES[sId][v]; return n ? `Images/IMG_${n}.webp` : ""; }
+  const o = S6_IMAGE_OVERRIDES[sId + "|" + v];
+  return o ? `Images4/${o}` : "";
+}
+
 function getImagePathS5(sId, v) {
   const o = S5_IMAGE_OVERRIDES[sId + "|" + v];
   if (o) return `Images3/T_Icon_BR_Creature_Sprite_${o}.webp`;
@@ -1976,7 +2054,8 @@ function getImagePathS4(sId, v) {
 function renderChecklist() {
   const isS4 = state.season === "s4";
   const isS5 = state.season === "s5";
-  const isNew = isS4 || isS5;
+  const isS6 = state.season === "s6";
+  const isNew = isS4 || isS5 || isS6;
   const showCodes = isS4 && state.view === "codes";
 
   let cardsHtml = "";
@@ -2022,7 +2101,9 @@ function renderChecklist() {
       : "All Lobby Hack codes claimed! 🎉";
   } else {
     let rawList;
-    if (isS5) {
+    if (isS6) {
+      rawList = SEASON6_SPRITES;
+    } else if (isS5) {
       rawList = state.sortModeS5 === "organize" ? SEASON5_SPRITES : SEASON5_SPRITES_FORTNITE;
     } else if (isS4) {
       rawList = state.sortModeS4 === "organize" ? SEASON4_SPRITES : SEASON4_SPRITES_FORTNITE;
@@ -2070,7 +2151,7 @@ function renderChecklist() {
         if (lvl > 0) { btnClass = "have " + v; labelText = "LVL " + lvl; if (!isSingle) labelText = v.toUpperCase() + " L" + lvl; }
         if (lvl === 5) { btnClass = "max-lvl " + v; labelText = v.toUpperCase() + " MAX"; if (isSingle) labelText = "MAX"; }
 
-        let imagePath = isS5 ? getImagePathS5(s.id, v) : isS4 ? getImagePathS4(s.id, v) : getImagePath(s.id, v);
+        let imagePath = isS6 ? getImagePathS6(s.id, v) : isS5 ? getImagePathS5(s.id, v) : isS4 ? getImagePathS4(s.id, v) : getImagePath(s.id, v);
 
         if (!isNew && !imagePath) {
           const currentImgNum = String(imageCounter).padStart(4, '0');
@@ -2121,6 +2202,7 @@ function renderChecklist() {
         <option value="s3" ${state.season === "s3" ? "selected" : ""}>🕹️ Chapter 7 · Season 3: Runners</option>
         <option value="s4" ${state.season === "s4" ? "selected" : ""}>⚡ Chapter 7 · Season 4: Override</option>
         <option value="s5" ${state.season === "s5" ? "selected" : ""}>🏴‍☠️ Chapter 7 · Season 5: Treasure Hunters</option>
+        <option value="s6" ${state.season === "s6" ? "selected" : ""}>♾️ Fortnite Infinite · Season 1</option>
       </select>
     </div>`;
 
@@ -2162,7 +2244,7 @@ function renderChecklist() {
       </select>
     </div>`;
 
-  const eyebrowText = isS5 ? "Fortnite · Chapter 7 Season 5: Treasure Hunters" : isS4 ? "Fortnite · Chapter 7 Season 4: Override" : "Fortnite · Chapter 7 Season 3: Runners";
+  const eyebrowText = isS6 ? "Fortnite Infinite · Season 1" : isS5 ? "Fortnite · Chapter 7 Season 5: Treasure Hunters" : isS4 ? "Fortnite · Chapter 7 Season 4: Override" : "Fortnite · Chapter 7 Season 3: Runners";
   const hintText = showCodes ? 'Tap a code to mark it claimed.<br><span class="code-legend"><span class="cz">0</span> = zero (slashed) &nbsp;·&nbsp; O = letter O</span>' : "Tap tiles to cycle level. Hold down a tile or tap \"MAX ROW\" to instantly hit Level 5! Mis-tap? Hit ↶ to undo. Use ▲ ▼ to jump between sprites.";
 
   return `
@@ -2178,7 +2260,7 @@ function renderChecklist() {
     ${isS4 ? s4Tabs : ''}
 
     ${renderDashboard()}
-    ${isS5 ? s5SortControl : isS4 ? (showCodes ? '' : s4SortControl) : s3Controls}
+    ${isS6 ? '' : isS5 ? s5SortControl : isS4 ? (showCodes ? '' : s4SortControl) : s3Controls}
     ${showCodes ? '' : renderFilterBar(filterVariantList)}
     <div class="hint">${hintText}</div>
 
@@ -2263,10 +2345,10 @@ if (window.matchMedia) {
 applyTheme();
 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-const VARIANT_NAMES = { trickortreat: "Trick or Treat", bountyhunter: "Bounty Hunter", bountyhacker: "Bounty Hacker", loothacker: "Loot Hacker", cheatmaster: "Cheat Master", johnwick: "John Wick", vinijr: "Vini Jr", ironmouse: "Ironmouse" };
+const VARIANT_NAMES = { outoftime: "Out of Time", infinite: "Infinite", trickortreat: "Trick or Treat", bountyhunter: "Bounty Hunter", bountyhacker: "Bounty Hacker", loothacker: "Loot Hacker", cheatmaster: "Cheat Master", johnwick: "John Wick", vinijr: "Vini Jr", ironmouse: "Ironmouse" };
 function variantLabel(v) { return VARIANT_NAMES[v] || (v.charAt(0).toUpperCase() + v.slice(1)); }
 function spriteName(id) {
-  const all = SEASON5_SPRITES.concat(SEASON4_SPRITES, SPRITES_ORGANIZE);
+  const all = SEASON6_NEW.concat(SEASON5_SPRITES, SEASON4_SPRITES, SPRITES_ORGANIZE);
   const f = all.find(s => s.id === id);
   return f ? f.name : id;
 }
@@ -2274,6 +2356,7 @@ function spriteName(id) {
 // ---------- icon paths (S3 comes from the last render, S4 is direct) ----------
 let s3ImgCache = {};
 function iconPath(id, v, season) {
+  if ((season || state.season) === "s6") { try { return getImagePathS6(id, v); } catch (e) { return ""; } }
   if ((season || state.season) === "s5") { try { return getImagePathS5(id, v); } catch (e) { return ""; } }
   if ((season || state.season) === "s4") { try { return getImagePathS4(id, v); } catch (e) { return ""; } }
   return s3ImgCache[id + "|" + v] || "";
@@ -2281,9 +2364,10 @@ function iconPath(id, v, season) {
 
 // ---------- stats ----------
 function seasonStats(season) {
-  const isS4 = season === "s4" || season === "s5";
-  const list = season === "s5" ? SEASON5_SPRITES : isS4 ? SEASON4_SPRITES : SPRITES_ORGANIZE;
-  const inv = (season === "s5" ? state.inventoryS5 : isS4 ? state.inventoryS4 : state.inventory) || {};
+  const isS4 = season === "s4" || season === "s5" || season === "s6";
+  if (season === "s6") linkS6Returning(state);
+  const list = season === "s6" ? SEASON6_SPRITES : season === "s5" ? SEASON5_SPRITES : isS4 ? SEASON4_SPRITES : SPRITES_ORGANIZE;
+  const inv = (season === "s6" ? state.inventoryS6 : season === "s5" ? state.inventoryS5 : isS4 ? state.inventoryS4 : state.inventory) || {};
   const out = { pts: 0, max: 0, maxedVariants: 0, totalVariants: 0, spritesDone: 0, totalSprites: 0, rows: [], byRarity: {} };
   list.forEach(s => {
     let sp = 0, sm = 0, sMaxed = 0, n = 0;
@@ -2311,7 +2395,7 @@ function bar(p) { return `<div class="bar"><i style="width:${Math.max(0, Math.mi
 let dashOpen = false;
 function renderDashboard() {
   const cur = seasonStats(state.season);
-  const s5 = seasonStats("s5"), s4 = seasonStats("s4"), s3 = seasonStats("s3");
+  const s6 = seasonStats("s6"), s5 = seasonStats("s5"), s4 = seasonStats("s4"), s3 = seasonStats("s3");
   const claimable = LOBBY_CODES.filter(c => !c.expired);
   const claimed = claimable.filter(c => state.codes && state.codes[c.code]).length;
   const closest = cur.rows.filter(r => r.left > 0).sort((a, b) => a.left - b.left || a.name.localeCompare(b.name)).slice(0, 5);
@@ -2335,6 +2419,7 @@ function renderDashboard() {
         <div class="stat-box"><div class="n">${claimed}/${claimable.length}</div><div class="l">Lobby codes</div></div>
       </div>
       <div><div class="dash-sec">Seasons</div>
+        <div class="bar-row"><div class="bl">Infinite S1</div>${bar(s6.pct)}<div class="bv">${s6.pct}%</div></div>
         <div class="bar-row"><div class="bl">Season 5</div>${bar(s5.pct)}<div class="bv">${s5.pct}%</div></div>
         <div class="bar-row"><div class="bl">Season 4</div>${bar(s4.pct)}<div class="bv">${s4.pct}%</div></div>
         <div class="bar-row"><div class="bl">Season 3</div>${bar(s3.pct)}<div class="bv">${s3.pct}%</div></div>
@@ -2410,7 +2495,7 @@ function applyFilters() {
 // ---------- undo ----------
 let undoStack = [];
 let toastTimer = null;
-function snapshotInv() { return JSON.stringify({ a: state.inventory, b: state.inventoryS4, c: state.codes, d: state.inventoryS5 }); }
+function snapshotInv() { return JSON.stringify({ a: state.inventory, b: state.inventoryS4, c: state.codes, d: state.inventoryS5, e: state.inventoryS6 }); }
 function pushUndo(label, showToast) {
   undoStack.push({ label, profId: appState.activeId, snap: snapshotInv() });
   if (undoStack.length > 30) undoStack.shift();
@@ -2422,7 +2507,7 @@ function undoLast() {
   if (!u) return;
   if (u.profId !== appState.activeId) { undoStack = []; updateUndoBtn(); return; }
   const s = JSON.parse(u.snap);
-  state.inventory = s.a; state.inventoryS4 = s.b; state.codes = s.c; if (s.d) state.inventoryS5 = s.d;
+  state.inventory = s.a; state.inventoryS4 = s.b; state.codes = s.c; if (s.d) state.inventoryS5 = s.d; if (s.e) state.inventoryS6 = s.e;
   saveState();
   hideToast();
   render();
@@ -2496,8 +2581,8 @@ function openSettings() {
 const SHARE_FMT = { story: { w: 1080, h: 1920 }, wide: { w: 1920, h: 1080 } };
 let shareState = { kind: "progress", fmt: "story", need: new Set(), offer: new Set(), mode: "zero", page: 0, cache: {}, url: null, seq: 0, season: null };
 function shareRows() {
-  const isS4 = state.season === "s4" || state.season === "s5";
-  const list = state.season === "s5" ? (state.sortModeS5 === "organize" ? SEASON5_SPRITES : SEASON5_SPRITES_FORTNITE) : isS4 ? (state.sortModeS4 === "organize" ? SEASON4_SPRITES : SEASON4_SPRITES_FORTNITE)
+  const isS4 = state.season === "s4" || state.season === "s5" || state.season === "s6";
+  const list = state.season === "s6" ? SEASON6_SPRITES : state.season === "s5" ? (state.sortModeS5 === "organize" ? SEASON5_SPRITES : SEASON5_SPRITES_FORTNITE) : isS4 ? (state.sortModeS4 === "organize" ? SEASON4_SPRITES : SEASON4_SPRITES_FORTNITE)
                     : (state.sortMode === "fortnite" ? SPRITES_FORTNITE : SPRITES_ORGANIZE);
   const inv = getActiveInventory();
   const rows = [];
@@ -2585,7 +2670,7 @@ function buildShareCard(kind, fmt, page) {
   const story = fmt === "story";
   const isS4 = state.season === "s4";
   const st = seasonStats(state.season);
-  const seasonLabel = state.season === "s5" ? "Chapter 7 · Season 5: Treasure Hunters" : isS4 ? "Chapter 7 · Season 4: Override" : "Chapter 7 · Season 3: Runners";
+  const seasonLabel = state.season === "s6" ? "Fortnite Infinite · Season 1" : state.season === "s5" ? "Chapter 7 · Season 5: Treasure Hunters" : isS4 ? "Chapter 7 · Season 4: Override" : "Chapter 7 · Season 3: Runners";
   const titles = { progress: "SPRITE PROGRESS", maxed: "MAXED OUT", trade: "TRADE BOARD", missing: "STILL NEED" };
   const pad = story ? 72 : 56;
   const BEB = "font-family:'Bebas Neue',sans-serif;";
@@ -2906,7 +2991,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
 
 // ================= BATCH 2: COMMUNITY (profiles, leaderboard, trade finder) =================
 let socialTab = "leaderboard";
-let lbSeason = "s5", lbData = null, lbLoading = false, lbError = "";
+let lbSeason = "s6", lbData = null, lbLoading = false, lbError = "";
 let tradeData = null, tradeLoading = false, tradeError = "";
 let meData = null, meLoading = false, meError = "", meSaving = false;
 let profileView = { id: null, data: null, loading: false, error: "" };
@@ -2983,6 +3068,7 @@ function lbRow(e) {
 }
 function renderLeaderboard() {
   const seg = `<div class="seg" style="margin-bottom:12px">
+    <button type="button" class="${lbSeason === "s6" ? "active" : ""}" onclick="setLbSeason('s6')">Infinite S1</button>
     <button type="button" class="${lbSeason === "s5" ? "active" : ""}" onclick="setLbSeason('s5')">Season 5</button>
     <button type="button" class="${lbSeason === "s4" ? "active" : ""}" onclick="setLbSeason('s4')">Season 4</button>
     <button type="button" class="${lbSeason === "s3" ? "active" : ""}" onclick="setLbSeason('s3')">Season 3</button></div>`;
@@ -3038,11 +3124,11 @@ function renderTradesInner() {
 let tpForm = { wantSid: "", wantVar: "", offSid: "", offVar: "", want: [], off: [], notes: "" };
 let tpView = "board", boardData = null, boardLoading = false, boardError = "";
 let tpState = { posting: false, id: null, status: "", url: "", error: "" };
-// Sprite picker values look like "s4:sonic4" or "s3:water". Trading is Season 5 only.
+// Sprite picker values look like "s4:sonic4" or "s3:water". Trading is Fortnite Infinite Season 1 only.
 function tpParse(key) { const p = String(key || "").split(":"); return { season: p[0], id: p.slice(1).join(":") }; }
 function tpVariants(key) {
   const k = tpParse(key);
-  const sp = (k.season === "s3" ? SPRITES_FORTNITE : k.season === "s5" ? SEASON5_SPRITES : SEASON4_SPRITES_FORTNITE).find(x => x.id === k.id);
+  const sp = (k.season === "s3" ? SPRITES_FORTNITE : k.season === "s6" ? SEASON6_SPRITES : k.season === "s5" ? SEASON5_SPRITES : SEASON4_SPRITES_FORTNITE).find(x => x.id === k.id);
   return sp ? sp.variants : [];
 }
 function tpLabel(i) { return itemLabel(i[0], i[1]) + (i[2] === "s3" ? " (S3)" : i[2] === "s5" ? " (S5)" : ""); }
@@ -3089,7 +3175,7 @@ function tpSide(side, title, emoji) {
   const sid = tpForm[side + "Sid"], v = tpForm[side + "Var"];
   const list = tpForm[side === "want" ? "want" : "off"];
   const opt = (season, x) => { const val = season + ":" + x.id; return `<option value="${val}" ${val === sid ? "selected" : ""}>${esc(x.name)}</option>`; };
-  const s5Opts = SEASON5_SPRITES.map(x => opt("s5", x)).join("");
+  const s5Opts = SEASON6_SPRITES.map(x => opt("s6", x)).join("");
   const spOpts = `<option value="">Sprite…</option>` + (side === "off"
     ? s5Opts
     : s5Opts);
@@ -3256,9 +3342,9 @@ function renderProfile() {
   if (profileView.loading || (!profileView.data && !profileView.error)) return back + `<div class="loading">Loading profile…</div>`;
   if (profileView.error) return back + `<div class="filter-empty">🔒 ${esc(profileView.error)}</div>`;
   const p = profileView.data, s3 = p.stats.s3;
-  const s4 = p.stats.s5 || { pct: 0, maxed: 0, styles: 0, sprites_done: 0, sprites: 0 };
-  const inv = p.inventoryS5 || {};
-  const list = SEASON5_SPRITES.filter(sp => inv[sp.id]);
+  const s4 = p.stats.s6 || { pct: 0, maxed: 0, styles: 0, sprites_done: 0, sprites: 0 };
+  const inv = p.inventoryS6 || {};
+  const list = SEASON6_SPRITES.filter(sp => inv[sp.id]);
   const cards = list.map(sp => {
     const isSingle = sp.variants.length === 1;
     const cells = sp.variants.map(v => {
@@ -3266,7 +3352,7 @@ function renderProfile() {
       let cls = "", label = isSingle ? "✕ NEED" : v;
       if (lvl > 0) { cls = "have " + v; label = isSingle ? "LVL " + lvl : v.toUpperCase() + " L" + lvl; }
       if (lvl === 5) { cls = "max-lvl " + v; label = isSingle ? "MAX" : v.toUpperCase() + " MAX"; }
-      const img = iconPath(sp.id, v, "s5");
+      const img = iconPath(sp.id, v, "s6");
       return `<div class="toggle ${cls}"><img class="variant-icon" src="${img}" onerror="this.style.opacity='0.15';" alt=""><div class="toggle-label">${esc(label)}</div></div>`;
     }).join("");
     const rarity = sp.rarity ? `<div class="sprite-rarity rarity-${sp.rarity.toLowerCase()}">${esc(sp.rarity)}</div>` : "";
@@ -3277,11 +3363,11 @@ function renderProfile() {
       <div class="prof-head">${avatarImg(p.avatar_url, "")}<div style="min-width:0"><div class="pn">${esc(p.username || p.epic_username || "Player")}</div>
         <div class="ps">${p.epic_username ? "Epic: " + esc(p.epic_username) : "Fortnite sprite collector"}</div></div><div class="pp">${Math.round(s4.pct)}%</div></div>
       ${bar(s4.pct)}
-      <div class="dash-grid">${box(s4.maxed + "/" + s4.styles, "Season 5 styles maxed")}${box(s4.sprites_done + "/" + s4.sprites, "Sprites complete")}${box(Math.round(s3.pct) + "%", "Season 3 progress")}${box(p.codes_claimed, "Lobby codes claimed")}</div>
+      <div class="dash-grid">${box(s4.maxed + "/" + s4.styles, "Infinite S1 styles maxed")}${box(s4.sprites_done + "/" + s4.sprites, "Sprites complete")}${box(Math.round(s3.pct) + "%", "Season 3 progress")}${box(p.codes_claimed, "Lobby codes claimed")}</div>
       <div class="link-row"><button type="button" class="mini-btn" style="flex:1" onclick="shareProfileLink()">🔗 Share this profile</button>${p.show_trades ? `<a class="mini-btn gold" style="flex:1" href="https://discord.com/users/${esc(p.user_id)}" target="_blank" rel="noopener">💬 Message on Discord</a>` : ""}</div>
     </div>
-    <div class="news-head">Season 5 collection</div>
-    <div class="sprites-grid ro">${cards || '<div class="filter-empty">No Season 5 data synced yet.</div>'}</div>
+    <div class="news-head">Fortnite Infinite · Season 1 collection</div>
+    <div class="sprites-grid ro">${cards || '<div class="filter-empty">No Infinite Season 1 data synced yet.</div>'}</div>
     <div class="set-note" style="text-align:center;margin:10px 0">Read-only · updates whenever this player syncs</div>`;
 }
 async function shareProfileLink() {
