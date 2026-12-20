@@ -479,6 +479,8 @@
   .toggle.have.loothacker { border-color: rgba(255,159,67,0.3); background: rgba(255,159,67,0.04); }
   .toggle.have.cursed { border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.04); }
   .toggle.max-lvl.cursed { border-color: rgba(168,85,247,0.9); background: rgba(168,85,247,0.14); }
+  .toggle.have.frozen { border-color: rgba(125,211,252,0.35); background: rgba(125,211,252,0.05); }
+  .toggle.max-lvl.frozen { border-color: rgba(125,211,252,0.95); background: rgba(125,211,252,0.15); }
   .toggle.have.infinite { border-color: rgba(99,102,241,0.35); background: rgba(99,102,241,0.05); }
   .toggle.max-lvl.infinite { border-color: rgba(129,140,248,0.95); background: rgba(99,102,241,0.16); }
   .toggle.have.outoftime { border-color: rgba(251,146,60,0.35); background: rgba(251,146,60,0.05); }
@@ -900,21 +902,30 @@ const SEASON5_SPRITES_FORTNITE = S5_FORTNITE_ORDER.map(id => SEASON5_SPRITES.fin
 // ============ FORTNITE INFINITE · SEASON 1 ("s6") ============
 // New sprites live in inventoryS6. Returning Season 3 sprites (Water, Ghost, ...) keep their old levels:
 // their tiles read and write the Season 3 inventory, so progress is shared between both seasons.
+// Frozen styles arrive with the next update. They stay hidden until the day they drop:
+// flip S6_FROZEN_RELEASED to true (or open the site with ?frozen=1 to preview them early).
+const S6_FROZEN_RELEASED = false;
+const S6_FROZEN_SHOW = S6_FROZEN_RELEASED || new URLSearchParams(location.search).get("frozen") === "1";
+function s6v(base, extra) {
+  const v = base.slice();
+  if (S6_FROZEN_SHOW) v.push(...(extra || []), "frozen"); // Nox also gets Infinite at this update
+  return v;
+}
 const SEASON6_NEW = [
-  { id: "nox6", name: "Nox", variants: ["normal","outoftime"] },
-  { id: "specks6", name: "Specks", variants: ["normal","infinite"] },
-  { id: "stitchup6", name: "Stitchup", variants: ["normal","infinite"] },
-  { id: "fixem6", name: "Fixem", variants: ["normal","infinite"] },
-  { id: "burdie6", name: "Burdie", variants: ["normal","infinite"] },
-  { id: "maddival6", name: "Maddival", variants: ["normal","infinite"] },
-  { id: "durrry6", name: "Durrry", variants: ["normal","infinite"] },
-  { id: "dirk6", name: "Dirk", variants: ["normal","infinite"] },
-  { id: "fin6", name: "Fin", variants: ["normal","infinite"] },
-  { id: "pepp6", name: "Pepp", variants: ["normal","infinite"] },
-  { id: "chiri6", name: "Chiri", variants: ["normal","infinite"] },
-  { id: "snowbud6", name: "Snowbud", variants: ["normal","infinite"] },
-  { id: "cammo6", name: "Cammo", variants: ["normal","infinite"] },
-  { id: "glitch6", name: "Glitch", variants: ["normal","infinite"] }
+  { id: "nox6", name: "Nox", variants: s6v(["normal","outoftime"], ["infinite"]) },
+  { id: "specks6", name: "Specks", variants: s6v(["normal","infinite"]) },
+  { id: "stitchup6", name: "Stitchup", variants: s6v(["normal","infinite"]) },
+  { id: "fixem6", name: "Fixem", variants: s6v(["normal","infinite"]) },
+  { id: "burdie6", name: "Burdie", variants: s6v(["normal","infinite"]) },
+  { id: "maddival6", name: "Maddival", variants: s6v(["normal","infinite"]) },
+  { id: "durrry6", name: "Durrry", variants: s6v(["normal","infinite"]) },
+  { id: "dirk6", name: "Dirk", variants: s6v(["normal","infinite"]) },
+  { id: "fin6", name: "Fin", variants: s6v(["normal","infinite"]) },
+  { id: "pepp6", name: "Pepp", variants: s6v(["normal","infinite"]) },
+  { id: "chiri6", name: "Chiri", variants: s6v(["normal","infinite"]) },
+  { id: "snowbud6", name: "Snowbud", variants: s6v(["normal","infinite"]) },
+  { id: "cammo6", name: "Cammo", variants: s6v(["normal","infinite"]) },
+  { id: "glitch6", name: "Glitch", variants: s6v(["normal","infinite"]) }
 ];
 const SEASON6_RETURNING = [
   { id: "water", name: "Water", variants: ["normal","gold","quack","gummy","galaxy","gem","holofoil"] },
@@ -2028,11 +2039,15 @@ const S5_IMAGE_OVERRIDES = {
 const S6_RETURNING_IMAGES = {"water": {"normal": "0383", "gold": "0384", "gummy": "0385", "galaxy": "0386", "gem": "0466", "holofoil": "0472", "quack": "1053"}, "ghost": {"normal": "0399", "gold": "0400", "gummy": "0401", "galaxy": "0402", "holofoil": "0474"}, "zeropoint": {"normal": "0420", "gold": "0421", "gummy": "0422", "galaxy": "0423", "gem": "0470", "cube": "1056", "quack": "1057", "holofoil": "1090"}, "aura": {"normal": "0432", "gold": "0433", "gummy": "0434", "galaxy": "0435", "gem": "0471"}, "air": {"normal": "0444", "gold": "0455", "gummy": "0456", "galaxy": "0457", "holofoil": "0477"}, "seven": {"normal": "0458", "gold": "0459", "gummy": "0460", "galaxy": "0461", "holofoil": "0478"}, "peekypeely": {"normal": "1065", "gold": "1066", "gummy": "1067", "galaxy": "1068", "holofoil": "1069"}};
 // Pictures for the new Infinite sprites go in Images4/. Add one line per picture: "id|variant": "filename.webp"
 const S6_IMAGE_OVERRIDES = (() => {
-  // Images4/IMG_3972.webp ... IMG_3999.webp, in the order the new sprites were listed (Normal then Infinite/Out of Time).
-  // The pictures were uploaded in Fortnite's own order, which differs from the list order for Cammo (uploaded before Dirk).
-  const FILE_ORDER = ["nox6","specks6","stitchup6","fixem6","burdie6","maddival6","durrry6","cammo6","dirk6","fin6","pepp6","chiri6","snowbud6","glitch6"];
-  const o = {}; let n = 3972;
-  FILE_ORDER.forEach(id => SEASON6_NEW.find(s => s.id === id).variants.forEach(v => { o[id + "|" + v] = "IMG_" + n + ".webp"; n++; }));
+  const o = {};
+  // Launch pictures: Images4/IMG_3972 ... IMG_3999. Uploaded in Fortnite's order, which puts Cammo before Dirk.
+  const LAUNCH = [["nox6",["normal","outoftime"]],["specks6"],["stitchup6"],["fixem6"],["burdie6"],["maddival6"],["durrry6"],["cammo6"],["dirk6"],["fin6"],["pepp6"],["chiri6"],["snowbud6"],["glitch6"]];
+  let n = 3972;
+  LAUNCH.forEach(p => (p[1] || ["normal","infinite"]).forEach(v => { o[p[0] + "|" + v] = "IMG_" + n + ".webp"; n++; }));
+  // Frozen update, uploaded next: Infinite Nox, Frozen Nox, then Frozen for the rest in this order.
+  const FROZEN = [["nox6","infinite"],["nox6","frozen"],["specks6","frozen"],["stitchup6","frozen"],["fixem6","frozen"],["burdie6","frozen"],["maddival6","frozen"],["durrry6","frozen"],["cammo6","frozen"],["dirk6","frozen"],["fin6","frozen"],["pepp6","frozen"],["chiri6","frozen"],["snowbud6","frozen"],["glitch6","frozen"]];
+  let f = 4003;
+  FROZEN.forEach(p => { o[p[0] + "|" + p[1]] = "IMG_" + f + ".webp"; f++; });
   return o;
 })();
 function getImagePathS6(sId, v) {
