@@ -2914,6 +2914,34 @@ function doShareAll() {
 })();
 
 const SITE_UPDATES = [
+  { id: "2026-12-20", date: "Dec 20, 2026", title: "Fortnite Infinite · Season 1 checklist", items: [
+    "♾️ New Fortnite Infinite · Season 1 checklist, with all 14 new sprites, each with a Normal and an Infinite style (Nox has Out of Time).",
+    "🔁 Water, Ghost, Zero Point, Aura, Air, Seven and Peeky Peely are included, and your levels carry over from Season 3.",
+    "🏆 The leaderboard now opens on Infinite S1, and the Progress Dashboard has an Infinite S1 bar.",
+    "👤 Profiles have season tabs. Tap a name on any leaderboard season to see that season's collection, and switch between Infinite S1, Season 5, Season 4 and Season 3.",
+    "🤝 Trading is now Infinite Season 1: Trade Finder, Post a Trade and the Discord bot's Trade Match all use the new sprites.",
+    "📰 This News tab is now split into Website updates and Fortnite updates."
+  ]},
+  { id: "2026-11-25", date: "Late Nov 2026", title: "Discord alerts", items: [
+    "🎁 Twitch Drops alerts: when Fortnite news mentions Twitch Drops, it's posted to the Drops channel in the Discord server.",
+    "🔴 Live alerts: members can add their own stream (Twitch, YouTube, TikTok or Kick) with the Add Streamer panel, and the bot announces when they go live."
+  ]},
+  { id: "2026-11-22", date: "Nov 22, 2026", title: "Gold styles", items: [
+    "🥇 Gold styles unlocked for 14 Season 5 sprites right when they released in game.",
+    "🆕 Zee Sprite joined the Season 5 checklist."
+  ]},
+  { id: "2026-11-15", date: "Mid Nov 2026", title: "More Season 5 sprites + fixes", items: [
+    "🐙 New Season 5 sprites: Squiplash, Sir Oscar The Second and Mini Miku, each with Fortune and Cursed styles.",
+    "💜 Cursed styles are unlocked on the Season 5 sprites that have them.",
+    "🎮 Season 5 now has Fortnite's Order, matching the in-game sprite menu, with an Order Organizer to switch back to Organize Order.",
+    "🔍 Fixed the filters: Need shows level 0 only, In progress shows levels 1 to 4, and Maxed shows level 5.",
+    "🏷️ Season 3 is now titled Runners."
+  ]},
+  { id: "2026-11-01", date: "Early Nov 2026", title: "Season 5: Treasure Hunters", items: [
+    "🏴‍☠️ New checklist for Chapter 7 · Season 5: Treasure Hunters, with Normal and Fortune styles for every sprite.",
+    "🏆 The leaderboard, profiles and Trade Finder moved to Season 5, and trading is Season 5 only.",
+    "🤖 The Discord bot got Season 5 in its season menu."
+  ]},
   { id: "2026-10-19", date: "Oct 19, 2026", title: "New code", items: [
     "🔑 New Lobby Hack Code: SuppliesForTheHunt (2x Snack-o'-Lantern), in the Gizmos codes."
   ]},
@@ -2963,6 +2991,29 @@ const SITE_UPDATES = [
     "🤖 New styles now sync to the Discord bot automatically."
   ]}
 ];
+// Game-side news, written by hand. Newest first. Add a new entry at the top when something changes in Fortnite.
+const FORTNITE_UPDATES = [
+  { id: "2026-12-20", date: "Dec 20, 2026", title: "Fortnite Infinite · Season 1 sprites", items: [
+    "♾️ Fortnite Infinite Season 1 brings 14 new sprites: Nox, Specks, Stitchup, Fixem, Burdie, Maddival, Durrry, Cammo, Dirk, Fin, Pepp, Chiri, Snowbud and Glitch.",
+    "✨ Every new sprite has a Normal and an Infinite style. Nox's second style is Out of Time.",
+    "🔁 Water, Ghost, Zero Point, Aura, Air, Seven and Peeky Peely return with the styles they had in Season 3, and they keep their levels.",
+    "❄️ Frozen styles are coming with the next update, along with an Infinite Nox and a Frozen Nox. We'll add them once they're in game."
+  ]},
+  { id: "2026-11-22", date: "Nov 22, 2026", title: "Gold styles", items: [
+    "🥇 Gold styles arrived in game for 14 Season 5 sprites on Nov 22."
+  ]},
+  { id: "2026-11-15", date: "Mid Nov 2026", title: "New Season 5 sprites", items: [
+    "🐙 Squiplash, Sir Oscar The Second and Mini Miku joined Season 5, each with Fortune and Cursed styles.",
+    "💜 Cursed styles became available on the Season 5 sprites that have them.",
+    "🔒 A hidden sprite, Zee Sprite, was added to Season 5."
+  ]},
+  { id: "2026-11-01", date: "Early Nov 2026", title: "Chapter 7 · Season 5: Treasure Hunters", items: [
+    "🏴‍☠️ Treasure Hunters brought a new set of sprites, including Halfpeel'd, Re-Pete, Barry O'Fish, Chester, Exmarks, Wayfinder, Kelper, Lil' Squibbly, Lil' Flacko, Lil' Uzi Vert Jr., Plundarrgh, Transponder Snail and Sweet Dreams.",
+    "🍀 Most Season 5 sprites have a Normal and a Fortune style."
+  ]}
+];
+let newsTab = "site";
+function setNewsTab(t) { newsTab = t; render(); }
 let newsData = null, newsLoading = false, newsError = false;
 async function loadNews() {
   newsLoading = true; newsError = false;
@@ -2980,14 +3031,21 @@ async function loadNews() {
   newsLoading = false;
   if (currentPage === "news") render();
 }
+function newsLatestId() { const a = SITE_UPDATES[0].id, b = FORTNITE_UPDATES[0].id; return a > b ? a : b; }
 function newsUnread() {
-  try { return localStorage.getItem(NEWS_SEEN_KEY) !== SITE_UPDATES[0].id; } catch (e) { return false; }
+  try { return localStorage.getItem(NEWS_SEEN_KEY) !== newsLatestId(); } catch (e) { return false; }
 }
-function markNewsSeen() { try { localStorage.setItem(NEWS_SEEN_KEY, SITE_UPDATES[0].id); } catch (e) {} }
-function renderNews() {
-  const updates = SITE_UPDATES.map(u => `<div class="news-card"><div class="nb">
+function markNewsSeen() { try { localStorage.setItem(NEWS_SEEN_KEY, newsLatestId()); } catch (e) {} }
+function newsCards(list) {
+  return list.map(u => `<div class="news-card"><div class="nb">
       <div class="nd">${esc(u.date)}</div><h3>${esc(u.title)}</h3>
       <ul>${u.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`).join("");
+}
+function renderNews() {
+  const seg = `<div class="seg" style="margin-bottom:12px">
+    <button type="button" class="${newsTab === "site" ? "active" : ""}" onclick="setNewsTab('site')">🌐 Website updates</button>
+    <button type="button" class="${newsTab === "fortnite" ? "active" : ""}" onclick="setNewsTab('fortnite')">🎮 Fortnite updates</button></div>`;
+  if (newsTab === "site") return seg + `<div class="news-head">Website updates</div>${newsCards(SITE_UPDATES)}`;
   let fn;
   if (newsLoading) fn = `<div class="loading">Loading Fortnite news…</div>`;
   else if (newsError) fn = `<div class="filter-empty">Couldn't load Fortnite news right now.<br><br><button type="button" class="sheet-btn" onclick="loadNews()">Try again</button></div>`;
@@ -2997,7 +3055,7 @@ function renderNews() {
       return `<div class="news-card">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="nb"><h3>${esc(m.title || m.tabTitle || "")}</h3><p>${esc(m.body || "")}</p></div></div>`;
     }).join("");
   } else fn = `<div class="filter-empty">No Fortnite news posted right now.</div>`;
-  return `<div class="news-head">Sprite Checklist updates</div>${updates}<div class="news-head">Fortnite news</div>${fn}`;
+  return seg + `<div class="news-head">Sprite updates</div>${newsCards(FORTNITE_UPDATES)}<div class="news-head">Latest Fortnite news</div>${fn}`;
 }
 
 // ---------- PWA ----------
