@@ -902,9 +902,8 @@ const SEASON5_SPRITES_FORTNITE = S5_FORTNITE_ORDER.map(id => SEASON5_SPRITES.fin
 // ============ FORTNITE INFINITE · SEASON 1 ("s6") ============
 // New sprites live in inventoryS6. Returning Season 3 sprites (Water, Ghost, ...) keep their old levels:
 // their tiles read and write the Season 3 inventory, so progress is shared between both seasons.
-// Frozen styles arrive with the next update. They stay hidden until the day they drop:
-// flip S6_FROZEN_RELEASED to true (or open the site with ?frozen=1 to preview them early).
-const S6_FROZEN_RELEASED = false;
+// Frozen styles are out. (To hide them again, set S6_FROZEN_RELEASED to false.)
+const S6_FROZEN_RELEASED = true;
 const S6_FROZEN_SHOW = S6_FROZEN_RELEASED || new URLSearchParams(location.search).get("frozen") === "1";
 function s6v(base, extra) {
   const v = base.slice();
@@ -2914,6 +2913,11 @@ function doShareAll() {
 })();
 
 const SITE_UPDATES = [
+  { id: "2026-12-26", date: "Dec 26, 2026", title: "Frozen styles", items: [
+    "❄️ Frozen styles added to all 14 Infinite Season 1 sprites.",
+    "♾️ Nox also gets its new Infinite style, so Nox now has Normal, Out of Time, Infinite and Frozen.",
+    "📊 Infinite Season 1 now has 83 styles to track, counting the returning sprites."
+  ]},
   { id: "2026-12-20", date: "Dec 20, 2026", title: "Fortnite Infinite · Season 1 checklist", items: [
     "♾️ New Fortnite Infinite · Season 1 checklist, with all 14 new sprites, each with a Normal and an Infinite style (Nox has Out of Time).",
     "🔁 Water, Ghost, Zero Point, Aura, Air, Seven and Peeky Peely are included, and your levels carry over from Season 3.",
@@ -2993,6 +2997,10 @@ const SITE_UPDATES = [
 ];
 // Game-side news, written by hand. Newest first. Add a new entry at the top when something changes in Fortnite.
 const FORTNITE_UPDATES = [
+  { id: "2026-12-26", date: "Dec 26, 2026", title: "Frozen styles are here", items: [
+    "❄️ Every Fortnite Infinite Season 1 sprite now has a Frozen style.",
+    "♾️ Nox also received an Infinite style, joining Normal, Out of Time and Frozen."
+  ]},
   { id: "2026-12-20", date: "Dec 20, 2026", title: "Fortnite Infinite · Season 1 sprites", items: [
     "♾️ Fortnite Infinite Season 1 brings 14 new sprites: Nox, Specks, Stitchup, Fixem, Burdie, Maddival, Durrry, Cammo, Dirk, Fin, Pepp, Chiri, Snowbud and Glitch.",
     "✨ Every new sprite has a Normal and an Infinite style. Nox's second style is Out of Time.",
