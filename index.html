@@ -905,26 +905,25 @@ const SEASON5_SPRITES_FORTNITE = S5_FORTNITE_ORDER.map(id => SEASON5_SPRITES.fin
 // Frozen styles are out. (To hide them again, set S6_FROZEN_RELEASED to false.)
 const S6_FROZEN_RELEASED = true;
 const S6_FROZEN_SHOW = S6_FROZEN_RELEASED || new URLSearchParams(location.search).get("frozen") === "1";
-function s6v(base, extra) {
-  const v = base.slice();
-  if (S6_FROZEN_SHOW) v.push(...(extra || []), "frozen"); // Nox also gets Infinite at this update
-  return v;
+function s6v(base, tail) {
+  // Order in game: Normal (and Out of Time for Nox), then Frozen, then Infinite
+  return base.concat(S6_FROZEN_SHOW ? ["frozen"] : [], tail || []);
 }
 const SEASON6_NEW = [
   { id: "nox6", name: "Nox", variants: s6v(["normal","outoftime"], ["infinite"]) },
-  { id: "specks6", name: "Specks", variants: s6v(["normal","infinite"]) },
-  { id: "stitchup6", name: "Stitchup", variants: s6v(["normal","infinite"]) },
-  { id: "fixem6", name: "Fixem", variants: s6v(["normal","infinite"]) },
-  { id: "burdie6", name: "Burdie", variants: s6v(["normal","infinite"]) },
-  { id: "maddival6", name: "Maddival", variants: s6v(["normal","infinite"]) },
-  { id: "durrry6", name: "Durrry", variants: s6v(["normal","infinite"]) },
-  { id: "cammo6", name: "Cammo", variants: s6v(["normal","infinite"]) },
-  { id: "dirk6", name: "Dirk", variants: s6v(["normal","infinite"]) },
-  { id: "fin6", name: "Fin", variants: s6v(["normal","infinite"]) },
-  { id: "pepp6", name: "Pepp", variants: s6v(["normal","infinite"]) },
-  { id: "chiri6", name: "Chiri", variants: s6v(["normal","infinite"]) },
-  { id: "snowbud6", name: "Snowbud", variants: s6v(["normal","infinite"]) },
-  { id: "glitch6", name: "Glitch", variants: s6v(["normal","infinite"]) }
+  { id: "specks6", name: "Specks", variants: s6v(["normal"], ["infinite"]) },
+  { id: "stitchup6", name: "Stitchup", variants: s6v(["normal"], ["infinite"]) },
+  { id: "fixem6", name: "Fixem", variants: s6v(["normal"], ["infinite"]) },
+  { id: "burdie6", name: "Burdie", variants: s6v(["normal"], ["infinite"]) },
+  { id: "maddival6", name: "Maddival", variants: s6v(["normal"], ["infinite"]) },
+  { id: "durrry6", name: "Durrry", variants: s6v(["normal"], ["infinite"]) },
+  { id: "cammo6", name: "Cammo", variants: s6v(["normal"], ["infinite"]) },
+  { id: "dirk6", name: "Dirk", variants: s6v(["normal"], ["infinite"]) },
+  { id: "fin6", name: "Fin", variants: s6v(["normal"], ["infinite"]) },
+  { id: "pepp6", name: "Pepp", variants: s6v(["normal"], ["infinite"]) },
+  { id: "chiri6", name: "Chiri", variants: s6v(["normal"], ["infinite"]) },
+  { id: "snowbud6", name: "Snowbud", variants: s6v(["normal"], ["infinite"]) },
+  { id: "glitch6", name: "Glitch", variants: s6v(["normal"], ["infinite"]) }
 ];
 const SEASON6_RETURNING = [
   { id: "water", name: "Water", variants: ["normal","gold","quack","gummy","galaxy","gem","holofoil"] },
