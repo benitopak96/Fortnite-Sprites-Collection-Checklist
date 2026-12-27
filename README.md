@@ -43,12 +43,12 @@ Live Site: [https://sprites.tyrantnetworks.com](https://sprites.tyrantnetworks.c
 ## 🗂️ Managed Sprite Inventory
  
 ### Fortnite Infinite · Season 1 (21 sprites, 83 styles)
-New sprites each have **Normal**, **Infinite** and **Frozen** styles. Nox's styles are Normal, **Out of Time**, Infinite and Frozen.
+New sprites each have **Normal**, **Frozen** and **Infinite** styles. Nox's styles are Normal, **Out of Time**, Frozen and Infinite.
  
 | Sprite | Styles |
 |---|---|
-| Nox | Normal, Out of Time, Infinite, Frozen |
-| Specks, Stitchup, Fixem, Burdie, Maddival, Durrry, Cammo, Dirk, Fin, Pepp, Chiri, Snowbud, Glitch | Normal, Infinite, Frozen |
+| Nox | Normal, Out of Time, Frozen, Infinite |
+| Specks, Stitchup, Fixem, Burdie, Maddival, Durrry, Cammo, Dirk, Fin, Pepp, Chiri, Snowbud, Glitch | Normal, Frozen, Infinite |
  
 Returning from Season 3 (levels carry over):
  
